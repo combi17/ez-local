@@ -13,6 +13,9 @@
     <!-- Single-file publish: compress the bundle so the .exe stays a reasonable size. -->
     <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
     <DebugType>embedded</DebugType>
+    <!-- Keep the build folder (and the Windows user name in it) out of the published .exe. -->
+    <PathMap>$(MSBuildProjectDirectory)=/ezlocal</PathMap>
+    <EnableSourceLink>false</EnableSourceLink>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
   </PropertyGroup>
 
