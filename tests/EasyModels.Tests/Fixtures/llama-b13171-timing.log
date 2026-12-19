@@ -1,0 +1,10 @@
+0.04.795.614 I slot print_timing: id  0 | task 0 | prompt eval time =      91.78 ms /    18 tokens (    5.10 ms per token,   196.12 tokens per second)
+0.04.795.621 I slot print_timing: id  0 | task 0 |        eval time =    1136.81 ms /    65 tokens (   17.76 ms per token,    56.30 tokens per second)
+0.04.795.622 I slot print_timing: id  0 | task 0 |       total time =    1228.59 ms /    83 tokens
+0.04.795.622 I slot print_timing: id  0 | task 0 |    graphs reused =         64
+0.04.795.623 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)
+0.05.582.214 I slot print_timing: id  0 | task 67 | prompt eval time =      51.75 ms /    20 tokens (    2.59 ms per token,   386.50 tokens per second)
+0.05.582.220 I slot print_timing: id  0 | task 67 |        eval time =     709.57 ms /    41 tokens (   17.74 ms per token,    56.37 tokens per second)
+0.05.582.222 I slot print_timing: id  0 | task 67 |       total time =     761.32 ms /    61 tokens
+0.05.582.223 I slot print_timing: id  0 | task 67 |    graphs reused =        103
+0.05.582.224 I slot print_timing: id  0 | task 67 |   graph reallocs =          0    /     0        (same size) / (changed size)

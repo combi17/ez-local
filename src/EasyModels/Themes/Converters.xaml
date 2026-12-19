@@ -1,0 +1,11 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:v="clr-namespace:EasyModels.Views">
+    <v:NotNullToVisibility x:Key="NotNullVis" />
+    <v:ZeroToVisibility x:Key="ZeroVis" />
+    <v:InverseBoolToVisibility x:Key="InvVis" />
+    <v:FailToBrush x:Key="FailBrush" />
+    <v:EngineKindToText x:Key="KindText" />
+    <v:GpuModeToText x:Key="GpuText" />
+    <v:FitToBrush x:Key="FitBrush" />
+</ResourceDictionary>

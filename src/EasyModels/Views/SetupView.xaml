@@ -1,0 +1,275 @@
+<UserControl x:Class="EasyModels.Views.SetupView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:EasyModels.ViewModels">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="Vis" />
+        <Style x:Key="ChoiceCard" TargetType="RadioButton">
+            <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Bd" Background="{StaticResource RaisedBrush}" BorderBrush="{StaticResource BorderBrush}"
+                                BorderThickness="1" CornerRadius="{StaticResource Corner}" Padding="16,14">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource HoverBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource AccentDimBrush}" />
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+        <StackPanel Margin="32,28,32,32" MaxWidth="820" HorizontalAlignment="Stretch">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Right" Text="{Binding StepCounter}" Style="{StaticResource Mono}"
+                           Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" />
+                <TextBlock Text="Welcome to EZ Local" Style="{StaticResource ScreenTitle}" />
+            </DockPanel>
+            <TextBlock Text="A quick setup to find your engines and models. You can change everything in Settings later."
+                       Style="{StaticResource Muted}" Margin="0,6,0,24" />
+
+            <!-- STEP 1: Engine -->
+            <Border Style="{StaticResource Panel}" Visibility="{Binding IsStep1, Converter={StaticResource Vis}}">
+                <StackPanel>
+                    <TextBlock Text="Which engine do you mainly use?" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Text="This sets the default engine for new presets and controls which model files are scanned."
+                               Style="{StaticResource Muted}" Margin="0,4,0,16" />
+
+                    <UniformGrid Columns="3" Margin="0,0,-12,0">
+                        <RadioButton GroupName="EngineChoice" Style="{StaticResource ChoiceCard}" IsChecked="{Binding IsChoiceLlama}" Margin="0,0,12,0">
+                            <StackPanel>
+                                <TextBlock Text="llama.cpp" FontWeight="SemiBold" />
+                                <TextBlock Text="llama-server.exe (.gguf)" Style="{StaticResource Muted}" FontSize="12" Margin="0,4,0,0" />
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton GroupName="EngineChoice" Style="{StaticResource ChoiceCard}" IsChecked="{Binding IsChoiceStrata}" Margin="0,0,12,0">
+                            <StackPanel>
+                                <TextBlock Text="Strata" FontWeight="SemiBold" />
+                                <TextBlock Text="strata launch (.strata)" Style="{StaticResource Muted}" FontSize="12" Margin="0,4,0,0" />
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton GroupName="EngineChoice" Style="{StaticResource ChoiceCard}" IsChecked="{Binding IsChoiceBoth}" Margin="0,0,12,0">
+                            <StackPanel>
+                                <TextBlock Text="Both" FontWeight="SemiBold" />
+                                <TextBlock Text="llama.cpp and Strata" Style="{StaticResource Muted}" FontSize="12" Margin="0,4,0,0" />
+                            </StackPanel>
+                        </RadioButton>
+                    </UniformGrid>
+
+                    <!-- Detected llama.cpp builds -->
+                    <StackPanel Margin="0,20,0,0" Visibility="{Binding ShowLlamaEngines, Converter={StaticResource Vis}}">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Content="Browse…" Command="{Binding BrowseLlamaEngineCommand}" />
+                            <TextBlock Text="llama.cpp builds found" Style="{StaticResource FieldLabel}" VerticalAlignment="Center" Margin="0" />
+                        </DockPanel>
+                        <TextBlock Text="No llama-server.exe found in C:\llama*. Use Browse to point at yours."
+                                   Style="{StaticResource Muted}" FontSize="13" Margin="0,8,0,0"
+                                   Visibility="{Binding HasLlamaEngines, Converter={StaticResource InvVis}}" />
+                        <ItemsControl ItemsSource="{Binding LlamaEngines}" Margin="0,8,0,0" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{StaticResource WindowBrush}" BorderBrush="{StaticResource BorderBrush}"
+                                            BorderThickness="1" CornerRadius="4" Padding="12,8" Margin="0,0,0,6">
+                                        <DockPanel>
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Margin="0,0,12,0" />
+                                            <TextBlock Text="{Binding ExePath}" Style="{StaticResource Mono}" FontSize="12"
+                                                       Foreground="{StaticResource MutedBrush}" TextTrimming="CharacterEllipsis" />
+                                        </DockPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+
+                    <!-- Detected Strata -->
+                    <StackPanel Margin="0,16,0,0" Visibility="{Binding ShowStrataEngines, Converter={StaticResource Vis}}">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Content="Browse…" Command="{Binding BrowseStrataEngineCommand}" />
+                            <TextBlock Text="Strata installation" Style="{StaticResource FieldLabel}" VerticalAlignment="Center" Margin="0" />
+                        </DockPanel>
+                        <TextBlock Text="Strata was not found in its default install folder. Use Browse to locate strata.cmd."
+                                   Style="{StaticResource Muted}" FontSize="13" Margin="0,8,0,0"
+                                   Visibility="{Binding HasStrataEngines, Converter={StaticResource InvVis}}" />
+                        <ItemsControl ItemsSource="{Binding StrataEngines}" Margin="0,8,0,0" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{StaticResource WindowBrush}" BorderBrush="{StaticResource BorderBrush}"
+                                            BorderThickness="1" CornerRadius="4" Padding="12,8" Margin="0,0,0,6">
+                                        <DockPanel>
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Margin="0,0,12,0" />
+                                            <TextBlock Text="{Binding ExePath}" Style="{StaticResource Mono}" FontSize="12"
+                                                       Foreground="{StaticResource MutedBrush}" TextTrimming="CharacterEllipsis" />
+                                        </DockPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+
+                    <!-- Default engine picker when multiple engines are available -->
+                    <StackPanel Margin="0,16,0,0" Visibility="{Binding HasMultipleDefaultChoices, Converter={StaticResource Vis}}">
+                        <TextBlock Text="Default engine for new presets" Style="{StaticResource FieldLabel}" />
+                        <ComboBox ItemsSource="{Binding DefaultEngineChoices}" SelectedItem="{Binding DefaultEngine}" MaxWidth="360" HorizontalAlignment="Left">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Name}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </StackPanel>
+
+                    <TextBlock Text="{Binding Step1Notice}" Style="{StaticResource Muted}" FontSize="12" Margin="0,10,0,0"
+                               Visibility="{Binding Step1Notice, Converter={StaticResource NotNullVis}}" />
+
+                    <DockPanel Margin="0,24,0,0">
+                        <Button Content="Skip setup" Style="{StaticResource LinkButton}" Command="{Binding SkipSetupCommand}" />
+                        <Button Content="Next" Style="{StaticResource PrimaryButton}" Command="{Binding Step1NextCommand}"
+                                HorizontalAlignment="Right" MinWidth="96" />
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- STEP 2: Models folder -->
+            <Border Style="{StaticResource Panel}" Visibility="{Binding IsStep2, Converter={StaticResource Vis}}">
+                <StackPanel>
+                    <TextBlock Text="Where do you keep your models?" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Text="EZ Local will scan this folder and its subfolders for model files. You can skip this and add presets manually."
+                               Style="{StaticResource Muted}" Margin="0,4,0,16" />
+
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Content="Browse…" Command="{Binding BrowseModelsFolderCommand}" Margin="8,0,0,0" />
+                        <TextBox Text="{Binding ModelsFolder, UpdateSourceTrigger=PropertyChanged}" FontFamily="{StaticResource MonoFont}" FontSize="13" />
+                    </DockPanel>
+                    <TextBlock Text="This folder does not exist yet. You can still continue or skip."
+                               Foreground="{StaticResource MutedBrush}" FontSize="12" Margin="0,8,0,0"
+                               Visibility="{Binding ModelsFolderMissing, Converter={StaticResource Vis}}" />
+
+                    <DockPanel Margin="0,24,0,0">
+                        <Button Content="Back" Command="{Binding Step2BackCommand}" />
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button Content="Skip this step" Style="{StaticResource LinkButton}" Command="{Binding Step2SkipCommand}" Margin="0,0,8,0" />
+                            <Button Content="Scan folder" Style="{StaticResource PrimaryButton}" Command="{Binding Step2NextCommand}" MinWidth="110" />
+                        </StackPanel>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- STEP 3: Models found -->
+            <Border Style="{StaticResource Panel}" Visibility="{Binding IsStep3, Converter={StaticResource Vis}}">
+                <StackPanel>
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Visibility="{Binding HasFoundModels, Converter={StaticResource Vis}}">
+                            <Button Content="Select all" Style="{StaticResource LinkButton}" Command="{Binding SelectAllModelsCommand}" />
+                            <Button Content="Select none" Style="{StaticResource LinkButton}" Command="{Binding SelectNoModelsCommand}" />
+                        </StackPanel>
+                        <TextBlock Text="Models found" Style="{StaticResource SectionTitle}" VerticalAlignment="Center" />
+                    </DockPanel>
+                    <TextBlock Text="{Binding ScanStatus}" Style="{StaticResource Muted}" Margin="0,4,0,16" />
+
+                    <ItemsControl ItemsSource="{Binding FoundModels}" Focusable="False" MaxHeight="360">
+                        <ItemsControl.Template>
+                            <ControlTemplate TargetType="ItemsControl">
+                                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                    <ItemsPresenter />
+                                </ScrollViewer>
+                            </ControlTemplate>
+                        </ItemsControl.Template>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:SetupModelItem}">
+                                <Border BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0" Padding="0,10">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <CheckBox IsChecked="{Binding Selected}" IsEnabled="{Binding CanSelect}"
+                                                  VerticalAlignment="Center" Margin="0,0,12,0" />
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="already set up" Style="{StaticResource Muted}" FontSize="12"
+                                                           Margin="10,0,0,0" VerticalAlignment="Center"
+                                                           Visibility="{Binding AlreadySetUp, Converter={StaticResource Vis}}" />
+                                            </StackPanel>
+                                            <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
+                                                <TextBlock Text="{Binding RelativeHint}" Style="{StaticResource Mono}" FontSize="12"
+                                                           Foreground="{StaticResource FaintBrush}" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="  ·  " Foreground="{StaticResource FaintBrush}" />
+                                                <TextBlock Text="{Binding SizeText}" Style="{StaticResource Mono}" FontSize="12"
+                                                           Foreground="{StaticResource MutedBrush}" />
+                                                <TextBlock Text="  ·  " Foreground="{StaticResource FaintBrush}"
+                                                           Visibility="{Binding ContextText, Converter={StaticResource NotNullVis}}" />
+                                                <TextBlock Text="{Binding ContextText}" Style="{StaticResource Mono}" FontSize="12"
+                                                           Foreground="{StaticResource MutedBrush}"
+                                                           Visibility="{Binding ContextText, Converter={StaticResource NotNullVis}}" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                        <Border Grid.Column="2" Padding="7,1" CornerRadius="4" VerticalAlignment="Center"
+                                                BorderThickness="1" BorderBrush="{Binding FitLevel, Converter={StaticResource FitBrush}}"
+                                                ToolTip="{Binding FitDetail}" Visibility="{Binding HasFit, Converter={StaticResource Vis}}">
+                                            <TextBlock Text="{Binding FitLabel}" FontSize="12"
+                                                       Foreground="{Binding FitLevel, Converter={StaticResource FitBrush}}" />
+                                        </Border>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <TextBlock Text="Presets use Fit automatically for GPU offload, Flash attention on, and context capped to what fits your GPU."
+                               Style="{StaticResource Muted}" FontSize="12" Margin="0,12,0,0"
+                               Visibility="{Binding HasFoundModels, Converter={StaticResource Vis}}" />
+
+                    <DockPanel Margin="0,24,0,0">
+                        <Button Content="Back" Command="{Binding Step3BackCommand}" />
+                        <Button Content="Next" Style="{StaticResource PrimaryButton}" Command="{Binding Step3NextCommand}"
+                                HorizontalAlignment="Right" MinWidth="96" />
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- STEP 4: Import from command -->
+            <Border Style="{StaticResource Panel}" Visibility="{Binding IsStep4, Converter={StaticResource Vis}}">
+                <StackPanel>
+                    <TextBlock Text="Import existing commands (optional)" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Text="If you already have llama-server or strata launch commands, paste them below — one command per line — to turn them into presets."
+                               Style="{StaticResource Muted}" Margin="0,4,0,12" />
+
+                    <TextBox Text="{Binding ImportText, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource CodeBox}"
+                             IsReadOnly="False" AcceptsReturn="True" MinHeight="110" MaxHeight="220"
+                             VerticalScrollBarVisibility="Auto" />
+
+                    <DockPanel Margin="0,12,0,0">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{Binding ImportStatus}" Foreground="{StaticResource AccentBrush}" FontSize="13"
+                                       Visibility="{Binding ImportStatus, Converter={StaticResource NotNullVis}}" />
+                            <TextBlock Text="{Binding ImportError}" Foreground="{StaticResource ErrorBrush}" FontSize="13" TextWrapping="Wrap"
+                                       Visibility="{Binding ImportError, Converter={StaticResource NotNullVis}}" />
+                        </StackPanel>
+                        <Button DockPanel.Dock="Right" Content="Import commands" Command="{Binding ImportCommandsCommand}"
+                                HorizontalAlignment="Right" />
+                    </DockPanel>
+
+                    <DockPanel Margin="0,24,0,0">
+                        <Button Content="Back" Command="{Binding Step4BackCommand}" />
+                        <Button Content="Finish" Style="{StaticResource PrimaryButton}" Command="{Binding FinishCommand}"
+                                HorizontalAlignment="Right" MinWidth="110" />
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

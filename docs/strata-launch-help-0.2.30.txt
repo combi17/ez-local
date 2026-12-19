@@ -1,0 +1,285 @@
+usage: strata launch [-h] [--preset NAME] [--model NAME] [--family NAME]
+                     [--model-path PATH] [--custom-label NAME]
+                     [--engine-path FILE] [--pack-path DIR]
+                     [--expert-vram GiB]
+                     [--resident-experts | --no-resident-experts]
+                     [--dfly-model GGUF] [--draft-tokens N] [--data-dir DIR]
+                     [--move-data] [--context SIZE] [--kv FORMAT]
+                     [--vision off|on|gpu|cpu] [--parallel N]
+                     [--mtp on|off|auto]
+                     [--drafting auto|mtp|dflash2|dfly|off] [--draft on|off]
+                     [--draft-vocab cjk|en|cyrillic|fr|latin]
+                     [--split-engine auto|on|off] [--thinking on|off]
+                     [--effort off|low|high|xhigh] [--loop on|off]
+                     [--ple q4|q8] [--tier auto|A|B|C] [--vram-budget-gib N]
+                     [--ram-budget-gib N] [--turbo-ssd] [--expert-skip LEVEL]
+                     [--cpu-coexec N] [--gpu LIST]
+                     [--backend nvidia|amd|intel|auto] [--gpu-roles LIST]
+                     [--tune quick|thorough|skip] [--tune-allow-small]
+                     [--turbo] [--turbo-max] [--fast-kernels]
+                     [--deterministic] [--set KEY=VALUE] [--pool-cores LIST]
+                     [--access local|lan|address|cloudflare|tailscale]
+                     [--listen ADDRESS] [--port N] [--api-key KEY]
+                     [--api-key-env NAME] [--new-key] [--no-api-key]
+                     [--save-preset NAME] [--retune] [--restart] [--no-tui]
+                     [--open] [--yes] [--plan] [--feed URL|DIR]
+                     [--output {human,json}] [--list-presets]
+                     [--delete-preset NAME] [--status] [--stop] [--show-key]
+
+Set up a model, tune it, start serving and watch it, in one place. With no flags it opens the guided screens: start from a saved preset or set up from the beginning, one decision per screen. With flags it does the same without asking, and opens the monitor (or, with --no-tui, prints the address and returns). Presets are shared with the Strata app's profiles and tuning presets.
+
+options:
+  -h, --help            show this help message and exit
+
+what to run:
+  --preset NAME         start a saved preset (other flags change it for this
+                        start)
+  --model NAME          the model size, e.g. iq3_xxs, q2_0, ud-q4_k_xl (any
+                        case)
+  --family NAME         the model family when a size is offered by several
+                        (qwen, swift, coder, ...)
+  --model-path PATH     use model files you already have: a folder of shards,
+                        or one .gguf or .strata file (your own fine-tune,
+                        merge or quantization of a model Strata runs)
+  --custom-label NAME   with --model-path: the name your own build is listed
+                        under (default: the file's own name). It gets a run
+                        config of its own; the official build is never
+                        replaced and your files are never copied or deleted
+  --engine-path FILE    hy4-flash: locally built Strata engine (default:
+                        build-local-h20/strata or build/strata)
+  --pack-path DIR       hy4-flash: prepared pack (default: pack beside the
+                        GGUF); missing packs are prepared locally
+  --expert-vram GiB     hy4-flash: resident GPU expert budget
+  --resident-experts, --no-resident-experts
+                        hy4-flash: split trunk experts across GPU and RAM
+                        (default: full host preload)
+  --dfly-model GGUF     hy4-flash external Q8_0 draft GGUF (selects Dfly)
+  --draft-tokens N      hy4-flash: MTP guesses 1..7, Dfly 1..5 tokens per
+                        verify window (default depends on the card and model)
+  --data-dir DIR        where downloaded model files are stored (default:
+                        Strata's data folder)
+  --move-data           with --data-dir: move the models you already have into
+                        the new folder. Without it nothing is moved: your
+                        models stay where they are and stay usable, and the
+                        new folder gets the new downloads
+  --context SIZE        how much text it remembers at once: 32k, 64k, 128k,
+                        256k or a number of tokens
+  --kv FORMAT           conversation memory format: int8 (default), q4_0 (half
+                        the memory), k8v4, fp16 (Inkling-2-Mini: fp16, fp8;
+                        CUDA also k8v8, k8v4)
+  --vision off|on|gpu|cpu
+                        let the model read pictures. Default: on when the
+                        model can read pictures and the engine has the picture
+                        reader. 'on' picks the reader by your graphics memory:
+                        the CPU reader under 24 GB, the GPU reader from 24 GB
+                        (any make); gpu / cpu choose one; off turns pictures
+                        off
+  --parallel N          requests answered at the same time, 1 to 64
+                        (Inkling-2-Mini runs up to 64; the Qwen engine keeps
+                        16 on NVIDIA and AMD cards and 8 elsewhere; Hy4-Flash
+                        answers one; default: fit to your graphics card; one
+                        request at a time with the DFlash2 drafter)
+  --mtp on|off|auto     the draft layer that makes answers faster. off starts
+                        without it: about 1 GB less graphics memory and less
+                        RAM, slower answers; use it when the engine stops at
+                        start on a small card or a PC with little RAM.
+                        Default: on. Ling-3.2-Air and Qwen4-35B-A3B: its MTP
+                        sidecar (a file in the download set that drafts
+                        several tokens per step; the answer is the same; MIT
+                        licence) is auto by default: the engine decides at
+                        start whether it pays (loaded when the whole model is
+                        on the card, never in tier C, in tier B only over a
+                        fast link); not on a card of 12 GB or less; on forces
+                        it, off starts without it.
+  --drafting auto|mtp|dflash2|dfly|off
+                        which drafter guesses words ahead to make answers
+                        faster, one at a time: auto (recommended: DFlash2 for
+                        Qwen3.8-Flash-Next where the engine has it, else the
+                        MTP), mtp, dflash2 (downloads its drafter once, 0.3 to
+                        1.2 GB depending on the model; the size is shown
+                        before the download) or off. Hy4-Flash GGUF also
+                        accepts dfly with --dfly-model. Auto uses the MTP when
+                        several requests run at once; --drafting dflash2 runs
+                        with the --parallel count you set. If DFlash2 cannot
+                        run (on a model it is not for, for example) the MTP is
+                        used alone and the start says why
+  --draft on|off        Inkling-2-Mini only: on asks for the DFlash 2 drafter
+                        by name, so the engine loads it even where it would
+                        leave it out to keep the whole model on the card (the
+                        start then says nothing about it); off starts without
+                        it. Same as --set draft=on. The other models ignore it
+  --draft-vocab cjk|en|cyrillic|fr|latin
+                        which tokens the drafter may guess: cjk (the default:
+                        with Chinese, Japanese and Korean), en (English and
+                        code), cyrillic, fr or latin (each with English and
+                        code). Without it Strata picks from this computer's
+                        languages
+  --split-engine auto|on|off
+                        NVIDIA, two or more cards: the engine that splits
+                        every layer across the cards (faster answers). auto
+                        (the default) uses it by itself where it is supported
+                        and starts the normal layer split everywhere else; on
+                        asks for it and says in one line why it cannot run;
+                        off never uses it. Your choice is saved with the
+                        preset
+  --thinking on|off     Ling-3.2-Air only (Qwen4-35B-A3B: same as --effort
+                        high | off): whether it thinks before it answers. off
+                        (the default for Ling) answers at once; on shows its
+                        thinking as reasoning_content first. A request can
+                        still ask the other way (enable_thinking or
+                        reasoning_effort)
+  --effort off|low|high|xhigh
+                        Qwen4-35B-A3B only: how hard it thinks before it
+                        answers. high is the default; low and xhigh think less
+                        and more, all show the thinking as reasoning_content;
+                        off answers at once. --thinking on means high,
+                        --thinking off means off. A request can still ask for
+                        another level (reasoning_effort)
+  --loop on|off         Qwen4-35B-A3B only, Strata's own builds: Loop (2
+                        steps). Looped transformer loops over each word twice.
+                        Performance will be slower but the quality of response
+                        will be higher with much less thinking.
+  --ple q4|q8           Qwen4-35B-A3B only: the PLE n-gram table the model
+                        reads beside its weights. q4 (11.5 GB) is the default;
+                        q8 (21.8 GB) is more exact and is chosen by itself
+                        when the RAM holds it. The build (Compact, Balanced,
+                        Ultra) is the model name: --model Balanced
+  --tier auto|A|B|C     Ling-3.2-Air only: where its experts live. auto (the
+                        default) lets Strata choose from your video memory,
+                        RAM and disk; A = all in video memory, B = the hot
+                        ones in video memory and the rest in RAM, C = the rest
+                        read from the SSD (slow)
+  --vram-budget-gib N   Ling-3.2-Air only: use at most N GiB of the card
+                        (default: what is free)
+  --ram-budget-gib N    Ling-3.2-Air only: let the engine hold at most N GiB
+                        of RAM (default: the available RAM less 6 GiB)
+  --turbo-ssd           Ling-3.2-Air tier C only: faster, may change answers.
+                        The engine skips a cold expert read from the SSD once
+                        the experts in memory cover enough of the routing
+                        weight. Off unless you ask
+  --expert-skip LEVEL   Ling-3.2-Air only: medium = faster, slightly less
+                        exact (about 1 word in 60 differs): the engine leaves
+                        out an expert that carries little of a token's routing
+                        weight. Offered on every Ling engine except the Mac's.
+                        Off unless you ask
+  --cpu-coexec N        Ling-3.2-Air only: N CPU threads work on the experts
+                        that are not on the card (answers stay identical; off
+                        unless you ask)
+  --gpu LIST            graphics card numbers to use, e.g. 0 or 0,1 (default:
+                        the engine's choice). With more than one card the
+                        engine decides which is the Main card; --gpu-roles
+                        (instead of --gpu) sets the roles yourself.
+  --backend nvidia|amd|intel|auto
+                        which make of graphics card the engine uses on a PC
+                        that has cards of more than one make (default: auto =
+                        NVIDIA first, then AMD, then Intel). Your choice is
+                        remembered for the next launch, update and app; 'auto'
+                        forgets it
+  --gpu-roles LIST      a role for each graphics card: main, helper or off,
+                        e.g. 1=main,0=helper (cards you do not name are off).
+                        Main does the last steps of every answer; a helper
+                        holds part of the model
+  --tune quick|thorough|skip
+                        find the fastest settings first (default: skip)
+  --tune-allow-small    let the tuner also try settings that can change
+                        answers very slightly
+  --turbo               Inkling-2-Mini on NVIDIA or AMD cards: skip the
+                        experts that matter least for a word in the last pass
+                        (about 3 percent of the expert reads). Faster answers
+                        on cards that read the model from RAM or the SSD;
+                        answers differ slightly from exact. Off unless you
+                        ask. See docs/INKLING_TURBO.md
+  --turbo-max           like --turbo but skips about 16 percent of the expert
+                        reads in every pass: faster still, answers differ more
+                        (the exact setting is in docs/INKLING_TURBO.md). Off
+                        unless you ask
+  --fast-kernels        Inkling-2-Mini on a Radeon AI PRO R9700: run the
+                        card's whole fast kernel set (Q8 trunk, fast
+                        attention, fast MoE, fast unembed screen, fast DFlash
+                        2). The faster mode: quicker DFlash 2 decode and
+                        quicker prompt reading than the default, answers
+                        differ slightly from the default (which keeps the
+                        0.2.23 answers and a memory-safe prompt step: 512
+                        tokens at more than four users or when VRAM is short).
+                        Off unless you ask. On any other card the engine says
+                        so and nothing changes
+  --deterministic       Qwen models on NVIDIA and AMD cards: the same prompt
+                        and settings give the same answer on every run. Every
+                        expert that is not on the graphics card is computed on
+                        the graphics card (a --pcie-frac 1) and the prompt
+                        does not use CPU experts (STRATA_PREFILL_CPU_SHARE=0).
+                        Decode about 3 percent slower with the model mostly
+                        cached, no slower with a small expert cache; prompt
+                        speed not measured yet. Off unless you ask
+                        (STRATA_DETERMINISTIC=1)
+  --set KEY=VALUE       an advanced engine setting or STRATA_* variable, e.g.
+                        prefill=65536 (repeat); unknown names get a warning,
+                        not a refusal
+  --pool-cores LIST     experimental: pin the CPU workers to exactly these
+                        logical processors, e.g. 2,4,6,8 or 2-14:2 (the
+                        numbers Task Manager or lscpu show). The default is
+                        one worker per physical core, which the engine's start
+                        line names; two entries on one core are kept with a
+                        warning
+
+who can use it:
+  --access local|lan|address|cloudflare|tailscale
+                        local: this computer only; lan: your network; address:
+                        one address of this computer (see --listen);
+                        cloudflare: a quick tunnel; tailscale: your tailnet
+  --listen ADDRESS      serve on this one address of this computer (a second
+                        network card or a VPN) instead of all of them
+  --port N              port (default 8080)
+  --api-key KEY         the key clients must send (made for you when you share
+                        beyond this computer)
+  --api-key-env NAME    read the key from this environment variable
+  --new-key             make a new API key
+  --no-api-key          share beyond this computer without an API key (a
+                        warning is shown, nothing is refused)
+
+running:
+  --save-preset NAME    save these choices under this name
+  --retune              with --tune (quick is used when --tune is not given):
+                        measure again even when this model was already tuned
+                        on this computer (by default a stored tuning result is
+                        reused and no measuring is done)
+  --restart             when a model is already serving other choices (or
+                        holds the port), stop it and start these. Without it
+                        the screens ask once and --no-tui refuses; --yes alone
+                        never restarts. The same choices are never restarted:
+                        the running address is printed
+  --no-tui              no screens: serve, print the address and return
+  --open                open the server's web page in your browser once it is
+                        serving (nothing opens a browser without this)
+  --yes                 do not ask questions (for one: whether to download the
+                        model on a computer with no engine yet)
+  --plan                show what would happen and exit; nothing is changed
+  --feed URL|DIR        where the signed update feed (engine downloads) is;
+                        default: STRATA_UPDATE_FEED or the project's
+  --output {human,json}
+
+manage:
+  --list-presets        list saved presets
+  --delete-preset NAME  delete a saved preset
+  --status              show what this command is serving now
+  --stop                stop what this command started (with --preset NAME:
+                        that one)
+  --show-key            print the API key of --preset NAME (or of the running
+                        launch); with none of those, the key of a model
+                        setup.py set up (--model NAME picks one when several
+                        have a key)
+
+examples:
+  strata launch                                    open the guided screens (saved presets, then set up from the beginning)
+  strata launch --preset "IQ3_XXS 128K"            start a saved preset (opens the monitor)
+  strata launch --model iq3_xxs --context 128k --parallel 4 --vision off --tune quick \
+                --access lan --port 8080 --save-preset "Office" --no-tui
+                                                   set everything on the command line, serve, print the address
+  strata launch --model-path /data/models/IQ3_XXS --no-tui
+                                                   use model files you already have (a folder or one .gguf)
+  strata launch --preset Office --set prefill=65536 --set STRATA_PIN_BY_NEED=1 --no-tui
+                                                   change one advanced setting for this start
+  strata launch --plan --model q2_0                show what would happen, change nothing
+  strata launch --list-presets | --delete-preset NAME | --status | --stop [--preset NAME]
+  strata connect                                   list the apps Strata can be connected to
+  strata connect opencode --write                  write OpenCode's config for the running server (keeps a backup)

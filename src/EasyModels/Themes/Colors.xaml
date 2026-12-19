@@ -1,0 +1,37 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- PLAN section 8: warm near-black surfaces, one orange accent, red only for errors. -->
+    <Color x:Key="WindowColor">#161514</Color>
+    <Color x:Key="PanelColor">#1C1B19</Color>
+    <Color x:Key="RaisedColor">#242320</Color>
+    <Color x:Key="HoverColor">#2C2A27</Color>
+    <Color x:Key="BorderColor">#36332E</Color>
+    <Color x:Key="TextColor">#E8E5DE</Color>
+    <Color x:Key="MutedColor">#A29E95</Color>
+    <Color x:Key="FaintColor">#6E6A63</Color>
+    <Color x:Key="AccentColor">#D97757</Color>
+    <Color x:Key="AccentDimColor">#3A261E</Color>
+    <Color x:Key="ErrorColor">#D46A6A</Color>
+
+    <SolidColorBrush x:Key="WindowBrush" Color="{StaticResource WindowColor}" />
+    <SolidColorBrush x:Key="PanelBrush" Color="{StaticResource PanelColor}" />
+    <SolidColorBrush x:Key="RaisedBrush" Color="{StaticResource RaisedColor}" />
+    <SolidColorBrush x:Key="HoverBrush" Color="{StaticResource HoverColor}" />
+    <SolidColorBrush x:Key="BorderBrush" Color="{StaticResource BorderColor}" />
+    <SolidColorBrush x:Key="TextBrush" Color="{StaticResource TextColor}" />
+    <SolidColorBrush x:Key="MutedBrush" Color="{StaticResource MutedColor}" />
+    <SolidColorBrush x:Key="FaintBrush" Color="{StaticResource FaintColor}" />
+    <SolidColorBrush x:Key="AccentBrush" Color="{StaticResource AccentColor}" />
+    <SolidColorBrush x:Key="AccentDimBrush" Color="{StaticResource AccentDimColor}" />
+    <SolidColorBrush x:Key="ErrorBrush" Color="{StaticResource ErrorColor}" />
+    <!-- Fit tags (PLAN step 11): green fits, amber close, red (ErrorBrush) won't fit. -->
+    <SolidColorBrush x:Key="FitsBrush" Color="#7DB86F" />
+    <SolidColorBrush x:Key="CloseBrush" Color="#E0A458" />
+
+    <FontFamily x:Key="UiFont">Segoe UI</FontFamily>
+    <FontFamily x:Key="MonoFont">Cascadia Mono, Consolas</FontFamily>
+    <FontFamily x:Key="IconFont">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+
+    <CornerRadius x:Key="Corner">6</CornerRadius>
+</ResourceDictionary>
